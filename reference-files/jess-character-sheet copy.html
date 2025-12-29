@@ -1,0 +1,859 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jess' Character Sheet</title>
+    <style>
+        /* Global Styles */
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=MedievalSharp&display=swap');
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .character-sheet {
+            position: relative;
+            overflow: hidden;
+
+            /* Keep your existing values */
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fccbb7;
+            padding: 30px;
+            border: 2px solid #4b2554;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .character-sheet>* {
+            position: relative;
+            z-index: 1;
+        }
+
+
+        /* Background image layer */
+        .character-sheet::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+
+            /* Swap this URL to wherever you host the image */
+            background-image: url("A_character_sheet-themed_digital_illustration_serv.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            /* Dial this to taste (0.10–0.25 usually) */
+            opacity: 0.18;
+
+            /* Optional: soft blur to keep text crisp */
+            filter: blur(0.4px);
+            transform: scale(1.02);
+            /* avoids edge gaps after blur */
+        }
+
+        /* Readability overlay (tint + paper wash) */
+        .character-sheet::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+
+            /* A gentle paper tint + vignette */
+            background:
+                radial-gradient(ellipse at center, rgba(252, 203, 183, 0.55) 0%, rgba(252, 203, 183, 0.75) 60%, rgba(252, 203, 183, 0.90) 100%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.08));
+        }
+
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'MedievalSharp', cursive;
+            color: #763F84;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-top: 0;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #763F84;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            border-bottom: 1px solid #763F84;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Layout */
+        .sheet-header {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .header-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            height: 20%;
+        }
+
+        .contact-info {
+            margin-top: 15px;
+            font-style: italic;
+            color: #763F84;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .contact-item {
+            position: relative;
+        }
+
+        .contact-item:not(:last-child)::after {
+            content: "•";
+            position: absolute;
+            right: -10px;
+            color: #763F84;
+        }
+
+        .contact-item a {
+            color: #763F84;
+            text-decoration: underline;
+        }
+
+        .character-class {
+            font-style: italic;
+            font-size: 1.2rem;
+            color: #763F84;
+        }
+
+        .two-columns {
+            display: flex;
+            gap: 30px;
+        }
+
+        .column-left {
+            flex: 1;
+        }
+
+        .column-right {
+            flex: 2;
+        }
+
+        /* Character Profile */
+        .character-profile {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-image {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            border: 2px solid #4b2554;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.2);
+            background-color: #e9d8d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-image img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Skills */
+        .skill-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .skill-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .skill-name {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .skill-rating {
+            display: flex;
+        }
+
+        .skill-dot {
+            width: 12px;
+            height: 12px;
+            border: 1px solid #763F84;
+            border-radius: 50%;
+            margin-left: 5px;
+        }
+
+        .filled {
+            background-color: #763F84;
+        }
+
+        /* Experience */
+        .experience-item,
+        .education-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .experience-item:last-child,
+        .education-item:last-child {
+            border-bottom: none;
+        }
+
+        .experience-title,
+        .education-institution {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .experience-company,
+        .education-degree {
+            font-style: italic;
+            color: #6a5335;
+        }
+
+        .experience-date,
+        .education-date {
+            font-size: 0.9rem;
+            color: #6a5335;
+            margin-bottom: 10px;
+        }
+
+        /* Character Description */
+        .character-description {
+            font-style: italic;
+            padding: 20px;
+            border: 1px solid #4b2554;
+            border-radius: 5px;
+            background-color: rgba(255, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .character-description::before,
+        .character-description::after {
+            content: "";
+            font-family: 'MedievalSharp', cursive;
+            font-size: 3rem;
+            color: #4b2554;
+            position: absolute;
+        }
+
+        .character-description::before {
+            top: -10px;
+            left: 5px;
+        }
+
+        .character-description::after {
+            content: "";
+            bottom: -30px;
+            right: 5px;
+        }
+
+        .character-description-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Collapsible Elements */
+        .collapse-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+            margin-top: 0;
+        }
+
+        .collapse-content.expanded {
+            margin-top: 15px;
+        }
+
+        .collapse-toggle {
+            color: #763F84;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: underline;
+            display: inline-block;
+            margin-top: 10px;
+            font-family: 'Crimson Text', serif;
+            font-style: normal;
+        }
+
+        .collapse-toggle:hover {
+            color: rgb(251, 241, 254);
+            text-shadow: 0 0 10px rgba(164, 47, 176, 0.944);
+            transition: all 0.3s ease;
+        }
+
+        /* Attributes Box */
+        .attributes-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .attribute {
+            text-align: center;
+            border: 1px solid #8b6b3d;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .attribute-name {
+            font-family: 'MedievalSharp', cursive;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #6a5335;
+            height: 2.5em;
+            /* Fixed height for attribute names */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attribute-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4b2554;
+        }
+
+        /* Footer */
+        .sheet-footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #4b2554;
+            font-style: italic;
+        }
+
+        /* Decorative Elements */
+        .corner-decoration {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            z-index: 0;
+        }
+
+        .top-left {
+            top: 10px;
+            left: 10px;
+            border-top: 2px solid #763F84;
+            border-left: 2px solid #763F84;
+        }
+
+        .top-right {
+            top: 10px;
+            right: 10px;
+            border-top: 2px solid #763F84;
+            border-right: 2px solid #763F84;
+        }
+
+        .bottom-left {
+            bottom: 10px;
+            left: 10px;
+            border-bottom: 2px solid #763F84;
+            border-left: 2px solid #763F84;
+        }
+
+        .bottom-right {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 2px solid #763F84;
+            border-right: 2px solid #763F84;
+        }
+
+        /* Skip to Work Experience Link */
+        .skip-link {
+            display: none;
+            /* Hide by default on desktop */
+            text-align: center;
+            margin: 10px 0 20px;
+        }
+
+        .skip-link a {
+            display: inline-block;
+            padding: 8px 12px;
+            background-color: #763F84;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .skip-link a:hover {
+            background-color: #4b2554;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Mobile Layout Changes */
+        @media (max-width: 768px) {
+            .two-columns {
+                flex-direction: column;
+            }
+
+            .skill-list {
+                grid-template-columns: 1fr;
+            }
+
+            .attributes-box {
+                grid-template-columns: 1fr;
+            }
+
+            .header-main {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .character-class {
+                margin-top: 5px;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 5px;
+                align-self: center;
+                text-align: center;
+            }
+
+            .contact-item:not(:last-child)::after {
+                content: none;
+            }
+
+            /* Show skip link on mobile */
+            .skip-link {
+                display: block;
+            }
+
+            /* Mobile reordering of sections */
+            .mobile-order-container {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .mobile-order-1 {
+                order: 1;
+            }
+
+            .mobile-order-2 {
+                order: 2;
+            }
+
+            .mobile-order-3 {
+                order: 3;
+            }
+
+            .mobile-order-4 {
+                order: 4;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="character-sheet">
+        <!-- Decorative corners -->
+        <div class="corner-decoration top-left"></div>
+        <div class="corner-decoration top-right"></div>
+        <div class="corner-decoration bottom-left"></div>
+        <div class="corner-decoration bottom-right"></div>
+
+        <!-- Header -->
+        <header class="sheet-header">
+            <div class="header-main">
+                <h1>Jess Burton</h1>
+                <div class="character-class">Tech Mage ⦿ Creative Innovator</div>
+            </div>
+            <div class="contact-info">
+                <div class="contact-item">Phoenix, Arizona, United States</div>
+                <div class="contact-item"><a href="https://www.linkedin.com/in/jessica-burton-4b776a49/">LinkedIn
+                        Profile</a></div>
+            </div>
+        </header>
+
+        <!-- Mobile container with custom ordering -->
+        <div class="mobile-order-container">
+            <!-- Profile and Skip Link -->
+            <div class="mobile-order-1">
+                <div class="character-profile">
+                    <div class="profile-image">
+                        <img src="https://static.wixstatic.com/media/b57f78_eafb76e731b54b69b739e98548b9561d~mv2.png"
+                            alt="A profile image in a semi-cartoon, magical-style. It illustrates Jess the QA Engineer (AKA Tech Mage). She is surrounded by glowing sparkles representing digital magic, embodying a blend of whimsical storytelling and practical skill.">
+                    </div>
+                </div>
+
+                <!-- Skip to Work Experience (only visible on mobile) -->
+                <div class="skip-link">
+                    <a href="#work-experience">Skip to Work Experience</a>
+                </div>
+            </div>
+
+            <!-- Character Description (moves up in mobile) -->
+            <div class="column-right mobile-order-2">
+                <div class="section">
+                    <h2>Character Description</h2>
+                    <div class="character-description">
+                        <p class="character-description-title">The Digital Arcanum: Chronicles of Jess the Bug Slayer
+                        </p>
+                        <p>In the sprawling digital realms of the Codeweave, where logic and chaos dance in eternal
+                            balance, Jess is known by many titles: Bug Slayer, User's Shield, and most reverently, the
+                            Tech Mage of the Five Domains. Unlike traditional mages who channel elemental forces, Jess
+                            wields the ancient arts of QA Arcanum – a discipline requiring both meticulous precision and
+                            creative intuition to defend the fragile realms of User Experience.</p>
+
+                        <div class="collapse-content" id="expandableDescription">
+                            <p>With her enchanted debugging staff and a grimoire of test scripts that glow with arcane
+                                SQL runes, Jess traverses the treacherous landscapes between Backend Caverns and
+                                Frontend Kingdoms. Where others see merely broken functions, her trained eyes perceive
+                                the shadowy Bug Wraiths before they manifest – digital parasites that corrupt data
+                                streams and devour user satisfaction. Her most powerful incantation, the "Regression
+                                Test Seal," creates protective barriers around newly healed code, preventing the return
+                                of vanquished bugs. The Database Dragons of the API Nexus respect her authority,
+                                yielding their secrets when she presents her carefully crafted query spells.</p>
+                            <p>What truly distinguishes Jess among the Techno-Mage Council is her unique ability to
+                                bridge realms. While most practitioners specialize in either Analytical Sorcery or
+                                Creative Enchantment, she weaves both disciplines into a harmonious whole. Her party of
+                                fellow specialists – developers, designers, and product wizards – rally behind her
+                                coordinated strategies, knowing her protection extends to all who serve the ultimate
+                                quest: crafting digital experiences that feel like magic to the mortal users beyond the
+                                screen. In the eternal battle against the Chaos Bugs that threaten the digital lands,
+                                Jess stands as both guardian and innovator, her name whispered with gratitude by users
+                                who never see the battles fought on their behalf.</p>
+                        </div>
+
+                        <span class="collapse-toggle" onclick="toggleDescription()">Read more...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attributes and Skills (moves down in mobile) -->
+            <div class="column-left mobile-order-3">
+                <!-- Attributes -->
+                <div class="section">
+                    <h2>Attributes</h2>
+                    <div class="attributes-box">
+                        <!-- First 3 Attributes (always visible) -->
+                        <div class="attribute">
+                            <div class="attribute-name">Creativity</div>
+                            <div class="attribute-value">18</div>
+                        </div>
+                        <div class="attribute">
+                            <div class="attribute-name">Technical</div>
+                            <div class="attribute-value">17</div>
+                        </div>
+                        <div class="attribute">
+                            <div class="attribute-name">Problem&nbsp;Solving</div>
+                            <div class="attribute-value">19</div>
+                        </div>
+                    </div>
+
+                    <!-- Remaining Attributes (collapsible) -->
+                    <div class="collapse-content" id="expandableAttributes">
+                        <div class="attributes-box">
+                            <div class="attribute">
+                                <div class="attribute-name">Adaptability</div>
+                                <div class="attribute-value">16</div>
+                            </div>
+                            <div class="attribute">
+                                <div class="attribute-name">Collaboration</div>
+                                <div class="attribute-value">15</div>
+                            </div>
+                            <div class="attribute">
+                                <div class="attribute-name">Innovation</div>
+                                <div class="attribute-value">18</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <span class="collapse-toggle" onclick="toggleAttributes()">Show more attributes...</span>
+                </div>
+
+                <!-- Skills -->
+                <div class="section">
+                    <h2>Skills</h2>
+                    <div class="skill-list">
+                        <!-- First 4 Skills (always visible) -->
+                        <div class="skill-item">
+                            <div class="skill-name">Software Testing</div>
+                            <div class="skill-rating">
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-name">Game Development</div>
+                            <div class="skill-rating">
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot"></div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-name">Narrative Design</div>
+                            <div class="skill-rating">
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-name">AI Integration</div>
+                            <div class="skill-rating">
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot filled"></div>
+                                <div class="skill-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remaining Skills (collapsible) -->
+                    <div class="collapse-content" id="expandableSkills">
+                        <div class="skill-list">
+                            <div class="skill-item">
+                                <div class="skill-name">Web Development</div>
+                                <div class="skill-rating">
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot"></div>
+                                    <div class="skill-dot"></div>
+                                </div>
+                            </div>
+                            <div class="skill-item">
+                                <div class="skill-name">Project Management</div>
+                                <div class="skill-rating">
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot"></div>
+                                    <div class="skill-dot"></div>
+                                </div>
+                            </div>
+                            <div class="skill-item">
+                                <div class="skill-name">Creative Writing</div>
+                                <div class="skill-rating">
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                </div>
+                            </div>
+                            <div class="skill-item">
+                                <div class="skill-name">Programming</div>
+                                <div class="skill-rating">
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot"></div>
+                                    <div class="skill-dot"></div>
+                                </div>
+                            </div>
+                            <div class="skill-item">
+                                <div class="skill-name">Debugging</div>
+                                <div class="skill-rating">
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot filled"></div>
+                                    <div class="skill-dot"></div>
+                                    <div class="skill-dot"></div>
+                                    <div class="skill-dot"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <span class="collapse-toggle" onclick="toggleSkills()">Show more skills...</span>
+                </div>
+            </div>
+
+            <!-- Work Experience (stays at the bottom but gets an ID for the skip link) -->
+            <div class="column-right mobile-order-4">
+                <!-- Work Experience -->
+                <div id="work-experience" class="section">
+                    <h2>Adventure History <br /> (Work Experience)</h2>
+                    <div class="experience-item">
+                        <div class="experience-title">QA Engineer</div>
+                        <div class="experience-company">CBTS</div>
+                        <div class="experience-date">March 2023 - March 2024</div>
+                        Software Tester embedded on a scrum development team that worked on backend systems used to
+                        handle customer billing for a phone company.
+                        <ul>
+                            <li>Worked as an external (contract), embedded QA on a software team that worked for
+                                Consumer Cellular. The team consisted of full time employees and external team members
+                                from different companies.</li>
+                            <li>Handled test creation, defect tracking, reporting, and text execution for backend
+                                software that handled billing for customers.</li>
+                            <li>Tested API endpoints and the database to ensure that the correct information was
+                                retrieved or sent where it needed to be.</li>
+                            <li>Performed lighter testing on the web frontend to ensure that customers and employees
+                                could see the correct billing information.</li>
+                            <li>Was primarily responsible for functional manual tests. Wrote and modified SQL scripts to
+                                facilitate database testing in relational databases.</li>
+                        </ul>
+                    </div>
+                    <div class="experience-item">
+                        <div class="experience-title">QA Analyst</div>
+                        <div class="experience-company">Willis Towers Watson (WTW)</div>
+                        <div class="experience-date">May 2022 - December 2022</div>
+                        Software Tester embedded on a cross functional scrum development team. The team developed
+                        software that handled active employee benefit elections.
+                        <ul>
+                            <li>Handled test creation, defect tracking, reporting, and text execution for backend
+                                software that facilitated benefit election for client employees.</li>
+                            <li>Tested API endpoints and the website frontend to ensure that employees received the
+                                correct information.</li>
+                            <li>Performed accessibility testing and some mobile testing.</li>
+                            <li>Used SQL scripts to set up testing and test data in connection with relational
+                                databases.</li>
+                        </ul>
+                    </div>
+                    <div class="experience-item">
+                        <div class="experience-title">QA Specialist</div>
+                        <div class="experience-company">Willis Towers Watson (WTW)</div>
+                        <div class="experience-date">June 2018 - May 2022</div>
+                        Software tester
+                        <ul>
+                            <li>Worked as an embedded QA on a software team that created and maintained a proprietary
+                                CRM tool for medicare health insurance agents.</li>
+                            <li>Tested API endpoints and data in a relational database to ensure that the correct
+                                information was retrieved or sent where it needed to be.</li>
+                            <li>Performed web testing ensure that customers and employees had a unified experience.</li>
+                            <li>Branched out into test automation using Postman script, wrote and modified SQL scripts
+                                to facilitate testing.</li>
+                            <li>Created detailed documentation and training materials for the product.</li>
+                            <li>Deployed releases through the entire pipeline from the Dev environment out to
+                                Production.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div class="section">
+                    <h2>Training & Studies</h2>
+                    <div class="education-item">
+                        <div class="education-institution">Arizona State University</div>
+                        <div class="education-degree">Bachelor of Science, Earth and Space Exploration</div>
+                        <div class="education-date">In Progress</div>
+                        <p>An interdisciplinary science and engineering degree.</p>
+                    </div>
+                    <div class="education-item">
+                        <div class="education-institution">East Valley Academy</div>
+                        <div class="education-degree">Diploma</div>
+                        <div class="education-date">Graduated 2008</div>
+                        <p>Highschool of future tech mages.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="sheet-footer">
+            Created by the Everdream Collective
+        </div>
+    </div>
+    <script>
+        function toggleDescription() {
+            const content = document.getElementById('expandableDescription');
+            const toggle = document.querySelector('[onclick="toggleDescription()"]');
+
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                content.classList.remove('expanded');
+                toggle.textContent = 'Read more...';
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+                content.classList.add('expanded');
+                toggle.textContent = 'Read less...';
+            }
+        }
+
+
+        function toggleAttributes() {
+            const content = document.getElementById('expandableAttributes');
+            const toggle = content.nextElementSibling;
+
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                content.classList.remove('expanded');
+                toggle.textContent = 'Show more attributes...';
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+                content.classList.add('expanded');
+                toggle.textContent = 'Show fewer attributes...';
+            }
+        }
+
+        function toggleSkills() {
+            const content = document.getElementById('expandableSkills');
+            const toggle = content.nextElementSibling;
+
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                content.classList.remove('expanded');
+                toggle.textContent = 'Show more skills...';
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+                content.classList.add('expanded');
+                toggle.textContent = 'Show fewer skills...';
+            }
+        }
+    </script>
+</body>
+
+</html>

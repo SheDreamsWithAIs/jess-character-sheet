@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jess Burton — Tech Mage Character Sheet</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=MedievalSharp&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ink:#2f2436;
+      --accent:#763F84;
+      --accent-dark:#4b2554;
+      --paper:#fccbb7;
+      --paper-2:#f6efe9;
+      --gold:#8b6b3d;
+      --shadow: rgba(0,0,0,0.18);
+      --panel: rgba(255,255,255,0.22);
+      --panel-border: rgba(75,37,84,0.18);
+      --link:#763F84;
+      --link-hover:#ffffff;
+      --maxw: 1100px;
+    }
+
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0;
+      padding:24px;
+      font-family:'Crimson Text', serif;
+      color:#333;
+      line-height:1.6;
+      background: var(--paper-2);
+    }
+
+    /* Sheet container */
+    .character-sheet{
+      max-width: var(--maxw);
+      margin: 0 auto;
+      background-color: var(--paper);
+      padding: 28px;
+      border: 2px solid var(--accent-dark);
+      border-radius: 12px;
+      box-shadow: 0 0 18px var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Optional decorative background image.
+       Replace URL with a Wix-hosted image URL when you embed this in Wix. */
+    .character-sheet::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      background-image: url("A_character_sheet-themed_digital_illustration_serv.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.16;
+      filter: blur(0.4px);
+      transform: scale(1.02);
+    }
+    /* Readability wash */
+    .character-sheet::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      background:
+        radial-gradient(ellipse at center, rgba(252,203,183,0.45) 0%, rgba(252,203,183,0.70) 60%, rgba(252,203,183,0.90) 100%),
+        linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.08));
+    }
+    /* Keep all direct children above background layers */
+    .character-sheet > *{ position:relative; z-index:1; }
+
+    /* Typography */
+    h1,h2,h3,h4{
+      font-family:'MedievalSharp', cursive;
+      color: var(--accent);
+      margin: 0 0 10px 0;
+    }
+    h1{
+      font-size: 2.6rem;
+      line-height: 1.1;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.10);
+    }
+    h2{
+      font-size: 1.7rem;
+      border-bottom: 1px solid rgba(118,63,132,0.6);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    h3{ font-size: 1.25rem; }
+    p{ margin: 0 0 10px 0; }
+
+    a{ color: var(--link); text-decoration: underline; }
+    a:hover{
+      color: var(--link-hover);
+      text-shadow: 0 0 10px rgba(164, 47, 176, 0.55);
+      transition: all 0.2s ease;
+    }
+
+    /* Header */
+    .sheet-header{
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .header-main{
+      display:flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 2px solid rgba(118,63,132,0.65);
+    }
+    .character-class{
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .contact-info{
+      font-style: italic;
+      color: var(--accent);
+      display:flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .contact-item{ position: relative; }
+    .contact-item:not(:last-child)::after{
+      content:"•";
+      position:absolute;
+      right:-10px;
+      color: var(--accent);
+    }
+
+    /* Panels */
+    .panel{
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    /* Grid layout */
+    .sheet-grid{
+      display:grid;
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    /* Desktop: 3-column */
+    @media (min-width: 980px){
+      .sheet-grid{
+        grid-template-columns: 320px 1fr 310px;
+        grid-template-areas:
+          "profile     description  side"
+          "attributes  description  side"
+          "skills      experience   side"
+          "skills      experience   side";
+        align-items:start;
+      }
+      .grid-profile{ grid-area: profile; }
+      .grid-description{ grid-area: description; }
+      .grid-attributes{ grid-area: attributes; }
+      .grid-skills{ grid-area: skills; }
+      .grid-experience{ grid-area: experience; }
+      .grid-side{ grid-area: side; }
+
+      /* Sticky side panels for that "character sheet UI" feel */
+      .grid-profile, .grid-attributes, .grid-skills, .grid-side{
+        position: sticky;
+        top: 16px;
+        align-self: start;
+      }
+      /* Let long experience scroll naturally */
+      .grid-experience{ position: relative; }
+    }
+
+    /* Mobile / small tablets: single column */
+    @media (max-width: 979px){
+      .sheet-grid{
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "profile"
+          "description"
+          "attributes"
+          "skills"
+          "experience"
+          "side";
+      }
+      .grid-profile{ grid-area: profile; }
+      .grid-description{ grid-area: description; }
+      .grid-attributes{ grid-area: attributes; }
+      .grid-skills{ grid-area: skills; }
+      .grid-experience{ grid-area: experience; }
+      .grid-side{ grid-area: side; }
+      .contact-info{
+        flex-direction: column;
+        gap: 6px;
+      }
+      .contact-item:not(:last-child)::after{ content:none; }
+    }
+
+    /* Profile image */
+    .profile-wrap{
+      display:flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      text-align: center;
+    }
+    .profile-image{
+      width: 210px;
+      height: 210px;
+      border: 2px solid var(--accent-dark);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 3px 3px 9px rgba(0,0,0,0.20);
+      background: rgba(233,216,208,0.85);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .profile-image img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+    }
+    .quick-links{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:center;
+      margin-top: 6px;
+    }
+    .pill{
+      display:inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(75,37,84,0.35);
+      background: rgba(255,255,255,0.25);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+    .pill:hover{
+      background: rgba(118,63,132,0.18);
+    }
+
+    /* Attributes */
+    .attributes-box{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    @media (min-width: 980px){
+      .attributes-box{ grid-template-columns: repeat(2, 1fr); }
+    }
+    .attribute{
+      text-align:center;
+      border: 1px solid rgba(139,107,61,0.55);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255,255,255,0.45);
+    }
+    .attribute-name{
+      font-family:'MedievalSharp', cursive;
+      font-size: 0.92rem;
+      color: #6a5335;
+      min-height: 2.4em;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      line-height: 1.15;
+    }
+    .attribute-value{
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-top: 4px;
+    }
+
+    /* Skills */
+    .skill-list{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 16px;
+      margin-top: 8px;
+    }
+    @media (min-width: 980px){
+      .skill-list{ grid-template-columns: 1fr; }
+    }
+    .skill-item{ display:flex; align-items:center; gap: 10px; }
+    .skill-name{ flex: 1; font-weight: 700; }
+    .skill-rating{ display:flex; }
+    .skill-dot{
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      margin-left: 5px;
+      background: rgba(255,255,255,0.35);
+    }
+    .skill-dot.filled{ background: var(--accent); }
+
+    /* Collapsible */
+    .collapse-content{
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+      margin-top: 0;
+    }
+    .collapse-content.expanded{ margin-top: 10px; }
+    .btn-link{
+      background: none;
+      border: none;
+      padding: 6px 0 0 0;
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 700;
+      text-decoration: underline;
+      font-family: 'Crimson Text', serif;
+      font-size: 1rem;
+    }
+    .btn-link:hover{
+      color: rgb(251, 241, 254);
+      text-shadow: 0 0 10px rgba(164, 47, 176, 0.944);
+      transition: all 0.2s ease;
+    }
+
+    /* Character description styling */
+    .character-description{
+      font-style: italic;
+      padding: 16px 16px;
+      border: 1px solid rgba(75,37,84,0.6);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.28);
+      position: relative;
+    }
+    .character-description::before,
+    .character-description::after{
+      font-family:'MedievalSharp', cursive;
+      font-size: 3rem;
+      color: var(--accent-dark);
+      position: absolute;
+      opacity: 0.7;
+    }
+    .character-description::before{
+      content: "“";
+      top: -12px;
+      left: 8px;
+    }
+    .character-description::after{
+      content: "”";
+      bottom: -34px;
+      right: 8px;
+    }
+    .character-description-title{
+      font-weight: 800;
+      font-size: 1.15rem;
+      font-style: normal;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    /* Experience / Education */
+    .experience-item, .education-item{
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed rgba(0,0,0,0.22);
+    }
+    .experience-item:last-child, .education-item:last-child{ border-bottom:none; margin-bottom:0; padding-bottom:0; }
+    .experience-title, .education-institution{
+      font-weight: 800;
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .experience-company, .education-degree{
+      font-style: italic;
+      color: #6a5335;
+    }
+    .experience-date, .education-date{
+      font-size: 0.95rem;
+      color: #6a5335;
+      margin-bottom: 8px;
+    }
+    ul{ margin: 8px 0 0 18px; }
+
+    /* Footer */
+    .sheet-footer{
+      margin-top: 22px;
+      text-align:center;
+      font-size: 0.95rem;
+      color: var(--accent-dark);
+      font-style: italic;
+    }
+
+    /* Decorative corners */
+    .corner-decoration{
+      position:absolute;
+      width: 62px;
+      height: 62px;
+      z-index: 1;
+      pointer-events:none;
+      opacity: 0.9;
+    }
+    .top-left{ top: 10px; left: 10px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+    .top-right{ top: 10px; right: 10px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+    .bottom-left{ bottom: 10px; left: 10px; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+    .bottom-right{ bottom: 10px; right: 10px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+
+    /* Accessibility helpers */
+    .sr-only{
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="character-sheet">
+    <!-- Decorative corners -->
+    <div class="corner-decoration top-left"></div>
+    <div class="corner-decoration top-right"></div>
+    <div class="corner-decoration bottom-left"></div>
+    <div class="corner-decoration bottom-right"></div>
+
+    <!-- Header -->
+    <header class="sheet-header">
+      <div class="header-main">
+        <h1>Jess Burton</h1>
+        <div class="character-class">Tech Mage ⦿ Creative Innovator</div>
+      </div>
+
+      <div class="contact-info">
+        <div class="contact-item">Phoenix, Arizona, United States</div>
+        <div class="contact-item"><a href="https://www.linkedin.com/in/jessica-burton-4b776a49/" target="_blank" rel="noreferrer">LinkedIn Profile</a></div>
+      </div>
+    </header>
+
+    <!-- Grid -->
+    <div class="sheet-grid">
+
+      <!-- Profile -->
+      <section class="grid-profile panel" aria-label="Profile">
+        <div class="profile-wrap">
+          <div class="profile-image" aria-label="Profile image">
+            <img
+              src="https://static.wixstatic.com/media/b57f78_eafb76e731b54b69b739e98548b9561d~mv2.png"
+              alt="A profile image in a semi-cartoon magical style illustrating Jess as the Tech Mage, surrounded by sparkles representing digital magic."
+            />
+          </div>
+
+          <div class="quick-links" aria-label="Quick links">
+            <a class="pill" href="#work-experience">Adventure History</a>
+            <a class="pill" href="#projects">Quest Log</a>
+            <a class="pill" href="#contact">Contact</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Description -->
+      <section class="grid-description panel" aria-label="Character Description">
+        <h2>Character Description</h2>
+        <div class="character-description">
+          <div class="character-description-title">The Digital Arcanum: Chronicles of Jess the Bug Slayer</div>
+
+          <p>In the sprawling digital realms of the Codeweave, where logic and chaos dance in eternal balance, Jess is known by many titles: Bug Slayer, User's Shield, and most reverently, the Tech Mage of the Five Domains. Unlike traditional mages who channel elemental forces, Jess wields the ancient arts of QA Arcanum — a discipline requiring both meticulous precision and creative intuition to defend the fragile realms of User Experience.</p>
+
+          <div class="collapse-content" id="desc-more" aria-hidden="true">
+            <p>With her enchanted debugging staff and a grimoire of test scripts that glow with arcane SQL runes, Jess traverses the treacherous landscapes between Backend Caverns and Frontend Kingdoms. Where others see merely broken functions, her trained eyes perceive the shadowy Bug Wraiths before they manifest — digital parasites that corrupt data streams and devour user satisfaction. Her most powerful incantation, the "Regression Test Seal," creates protective barriers around newly healed code, preventing the return of vanquished bugs. The Database Dragons of the API Nexus respect her authority, yielding their secrets when she presents her carefully crafted query spells.</p>
+
+            <p>What truly distinguishes Jess among the Techno-Mage Council is her unique ability to bridge realms. While most practitioners specialize in either Analytical Sorcery or Creative Enchantment, she weaves both disciplines into a harmonious whole. Her party of fellow specialists — developers, designers, and product wizards — rally behind her coordinated strategies, knowing her protection extends to all who serve the ultimate quest: crafting digital experiences that feel like magic to the mortal users beyond the screen.</p>
+          </div>
+
+          <button class="btn-link" type="button" data-toggle="collapse" data-target="desc-more" aria-expanded="false">
+            Read more...
+          </button>
+        </div>
+      </section>
+
+      <!-- Attributes -->
+      <section class="grid-attributes panel" aria-label="Attributes">
+        <h2>Attributes</h2>
+
+        <div class="attributes-box" aria-label="Core attributes">
+          <div class="attribute">
+            <div class="attribute-name">Creativity</div>
+            <div class="attribute-value">18</div>
+          </div>
+          <div class="attribute">
+            <div class="attribute-name">Technical</div>
+            <div class="attribute-value">17</div>
+          </div>
+          <div class="attribute">
+            <div class="attribute-name">Problem&nbsp;Solving</div>
+            <div class="attribute-value">19</div>
+          </div>
+        </div>
+
+        <div class="collapse-content" id="attrs-more" aria-hidden="true">
+          <div class="attributes-box" aria-label="Additional attributes">
+            <div class="attribute">
+              <div class="attribute-name">Adaptability</div>
+              <div class="attribute-value">16</div>
+            </div>
+            <div class="attribute">
+              <div class="attribute-name">Collaboration</div>
+              <div class="attribute-value">15</div>
+            </div>
+            <div class="attribute">
+              <div class="attribute-name">Innovation</div>
+              <div class="attribute-value">18</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-link" type="button" data-toggle="collapse" data-target="attrs-more" aria-expanded="false">
+          Show more attributes...
+        </button>
+      </section>
+
+      <!-- Skills -->
+      <section class="grid-skills panel" aria-label="Skills">
+        <h2>Skills</h2>
+
+        <div class="skill-list" aria-label="Core skills">
+          <div class="skill-item">
+            <div class="skill-name">Software Testing</div>
+            <div class="skill-rating" aria-label="Rating 5 out of 5">
+              <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div>
+            </div>
+          </div>
+
+          <div class="skill-item">
+            <div class="skill-name">Narrative Design</div>
+            <div class="skill-rating" aria-label="Rating 5 out of 5">
+              <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div>
+            </div>
+          </div>
+
+          <div class="skill-item">
+            <div class="skill-name">Game Development</div>
+            <div class="skill-rating" aria-label="Rating 4 out of 5">
+              <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot"></div>
+            </div>
+          </div>
+
+          <div class="skill-item">
+            <div class="skill-name">AI Integration</div>
+            <div class="skill-rating" aria-label="Rating 4 out of 5">
+              <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="collapse-content" id="skills-more" aria-hidden="true">
+          <div class="skill-list" aria-label="Additional skills">
+            <div class="skill-item">
+              <div class="skill-name">Web Development</div>
+              <div class="skill-rating" aria-label="Rating 3 out of 5">
+                <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot"></div><div class="skill-dot"></div>
+              </div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-name">Project Management</div>
+              <div class="skill-rating" aria-label="Rating 3 out of 5">
+                <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot"></div><div class="skill-dot"></div>
+              </div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-name">Creative Writing</div>
+              <div class="skill-rating" aria-label="Rating 5 out of 5">
+                <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div>
+              </div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-name">Programming</div>
+              <div class="skill-rating" aria-label="Rating 3 out of 5">
+                <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot"></div><div class="skill-dot"></div>
+              </div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-name">Debugging</div>
+              <div class="skill-rating" aria-label="Rating 2 out of 5">
+                <div class="skill-dot filled"></div><div class="skill-dot filled"></div><div class="skill-dot"></div><div class="skill-dot"></div><div class="skill-dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-link" type="button" data-toggle="collapse" data-target="skills-more" aria-expanded="false">
+          Show more skills...
+        </button>
+      </section>
+
+      <!-- Experience -->
+      <section class="grid-experience panel" aria-label="Work Experience">
+        <h2 id="work-experience">Adventure History<br>(Work Experience)</h2>
+
+        <div class="experience-item">
+          <div class="experience-title">QA Engineer</div>
+          <div class="experience-company">CBTS</div>
+          <div class="experience-date">March 2023 – March 2024</div>
+          <p>Software Tester embedded on a scrum development team working on backend systems for customer billing.</p>
+          <ul>
+            <li>Embedded (contract) QA on a team working for Consumer Cellular alongside full-time employees and external team members.</li>
+            <li>Handled test creation, defect tracking, reporting, and test execution for backend billing systems.</li>
+            <li>Tested API endpoints and databases to verify correct data retrieval and transmission.</li>
+            <li>Performed lighter web UI testing to validate customer/employee billing views.</li>
+            <li>Primarily manual functional testing; wrote/modified SQL scripts to facilitate relational DB testing.</li>
+          </ul>
+        </div>
+
+        <div class="experience-item">
+          <div class="experience-title">QA Analyst</div>
+          <div class="experience-company">Willis Towers Watson (WTW)</div>
+          <div class="experience-date">May 2022 – December 2022</div>
+          <p>Software Tester embedded on a cross-functional scrum team developing benefits election systems.</p>
+          <ul>
+            <li>Created and executed tests; tracked defects; reported results for backend benefits-election services.</li>
+            <li>Tested API endpoints and the web frontend to ensure employees received correct information.</li>
+            <li>Performed accessibility testing and some mobile testing.</li>
+            <li>Used SQL scripts for test setup and test data in relational databases.</li>
+          </ul>
+        </div>
+
+        <div class="experience-item">
+          <div class="experience-title">QA Specialist</div>
+          <div class="experience-company">Willis Towers Watson (WTW)</div>
+          <div class="experience-date">June 2018 – May 2022</div>
+          <p>Software tester on a team maintaining a proprietary CRM tool for Medicare health insurance agents.</p>
+          <ul>
+            <li>Embedded QA on a team creating and maintaining a proprietary CRM tool.</li>
+            <li>Tested API endpoints and relational DB data for correctness.</li>
+            <li>Performed web testing to ensure a unified customer/employee experience.</li>
+            <li>Branched into test automation using Postman scripting; wrote/modified SQL scripts to facilitate testing.</li>
+            <li>Created detailed documentation and training materials; supported releases through Dev → Prod.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Side column: Education + Projects + Contact -->
+      <aside class="grid-side panel" aria-label="Education and extras">
+        <section style="margin-bottom: 16px;">
+          <h2>Training & Studies</h2>
+
+          <div class="education-item">
+            <div class="education-institution">Arizona State University</div>
+            <div class="education-degree">Bachelor of Science, Earth and Space Exploration</div>
+            <div class="education-date">In Progress</div>
+            <p>An interdisciplinary science and engineering degree.</p>
+          </div>
+
+          <div class="education-item">
+            <div class="education-institution">East Valley Academy</div>
+            <div class="education-degree">Diploma</div>
+            <div class="education-date">Graduated 2008</div>
+            <p>High school of future tech mages.</p>
+          </div>
+        </section>
+
+        <section style="margin-bottom: 16px;">
+          <h2 id="projects">Quest Log (Projects)</h2>
+          <div class="education-item">
+            <div class="education-institution">The Kethaneum (Alpha)</div>
+            <div class="education-degree">Puzzle-Narrative Game • Unity</div>
+            <div class="education-date">2025</div>
+            <p>Magical library survival puzzle where story and mechanics intertwine. (Add your link / embed page here.)</p>
+          </div>
+
+          <div class="education-item">
+            <div class="education-institution">ComfyCouchCare</div>
+            <div class="education-degree">Full‑Stack App • Node/React</div>
+            <div class="education-date">Portfolio</div>
+            <p>Care management project used to demonstrate backend + database + UI integration. (Add link.)</p>
+          </div>
+        </section>
+
+        <section>
+          <h2 id="contact">Contact</h2>
+          <p><strong>Preferred:</strong> LinkedIn message</p>
+          <p class="sr-only">If you add an email, place it here.</p>
+        </section>
+      </aside>
+
+    </div>
+
+    <footer class="sheet-footer">
+      Created by the Everdream Collective
+    </footer>
+  </main>
+
+  <script>
+    function setCollapsedState(content, button, expandText, collapseText, isExpanded){
+      if(isExpanded){
+        content.style.maxHeight = content.scrollHeight + "px";
+        content.classList.add("expanded");
+        content.setAttribute("aria-hidden", "false");
+        button.setAttribute("aria-expanded", "true");
+        button.textContent = collapseText;
+      }else{
+        content.style.maxHeight = null;
+        content.classList.remove("expanded");
+        content.setAttribute("aria-hidden", "true");
+        button.setAttribute("aria-expanded", "false");
+        button.textContent = expandText;
+      }
+    }
+
+    function toggleCollapse(button){
+      const targetId = button.getAttribute("data-target");
+      const content = document.getElementById(targetId);
+      if(!content) return;
+
+      const isExpanded = button.getAttribute("aria-expanded") === "true";
+
+      // Inferred labels by target
+      let expandText = button.textContent;
+      let collapseText = "Show less...";
+
+      if(targetId === "desc-more"){ expandText = "Read more..."; collapseText = "Read less..."; }
+      if(targetId === "attrs-more"){ expandText = "Show more attributes..."; collapseText = "Show fewer attributes..."; }
+      if(targetId === "skills-more"){ expandText = "Show more skills..."; collapseText = "Show fewer skills..."; }
+
+      setCollapsedState(content, button, expandText, collapseText, !isExpanded);
+    }
+
+    // Wire up all toggle buttons
+    document.querySelectorAll('button[data-toggle="collapse"]').forEach((btn) => {
+      btn.addEventListener("click", () => toggleCollapse(btn));
+      const targetId = btn.getAttribute("data-target");
+      const content = document.getElementById(targetId);
+      if(content){
+        content.setAttribute("aria-hidden", "true");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+  </script>
+</body>
+</html>
